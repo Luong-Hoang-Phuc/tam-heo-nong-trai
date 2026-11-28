@@ -1,0 +1,10 @@
+{
+  "name": "Tắm Heo Nông Trại",
+  "short_name": "Tắm Heo",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#7cc456",
+  "theme_color": "#5cb847",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
