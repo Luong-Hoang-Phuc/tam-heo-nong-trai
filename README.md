@@ -2,9 +2,9 @@
 
 Game web 3D: đi lại trong nông trại, bắt heo trong chuồng bùn, dắt tới sân tắm, xoay heo và xịt nước cho sạch mọi góc.
 
-- **Nhiệm vụ theo chương:** chương 1 tắm sạch 100.000 chú heo, xong thì sang nông trại mới đông heo hơn và trả nhiều tiền hơn.
+- **Nhiệm vụ theo chương:** chương 1 tắm sạch 1.000.000 chú heo, xong thì sang nông trại mới đông heo hơn và trả nhiều tiền hơn.
 - **Cửa hàng:** dây dắt nhiều heo, vòi phun to hơn, lượng nước mạnh hơn, xà phòng (tăng tiền mỗi con).
-- **Máy rửa tự động:** mua tối đa 8 máy, đặt ở khu máy rửa (vòng vàng). Dắt heo tới để máy tắm, máy đầu tiên 30 giây/con, nâng cấp để nhanh hơn. Thuê người làm để họ tự dắt heo vào máy. Máy chạy cả khi tắt game (tối đa 8 giờ).
+- **Máy rửa tự động:** máy đầu tiên 1.000 xu, người dắt heo 1.500 xu, mua tối đa 8 máy, đặt ở khu máy rửa (vòng vàng). Dắt heo tới để máy tắm, máy đầu tiên 30 giây/con, nâng cấp để nhanh hơn. Thuê người làm để họ tự dắt heo vào máy. Máy chạy cả khi tắt game (tối đa 8 giờ).
 - **Tài khoản:** tên + mật khẩu bất kỳ, có nút ghi nhớ. Trên Cloudflare Pages (có KV) tiến độ lưu trên máy chủ, đăng nhập ở máy nào cũng chơi tiếp được; nếu chưa có KV thì lưu trong trình duyệt.
 - Máy tính và điện thoại (màn hình ngang, có nút toàn màn hình / thoát toàn màn hình).
 

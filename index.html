@@ -223,7 +223,7 @@ button:focus-visible{outline:3px solid var(--water);outline-offset:3px}
     <h1>Tắm Heo Nông Trại</h1>
     <div class="hello" id="hello"></div>
     <p class="offline" id="offline" hidden></p>
-    <p>Nhiệm vụ chương 1: tắm sạch 100.000 chú heo. Xong chương thì sang nông trại mới, đông heo hơn. Mỗi con tắm xong cho bạn xu để nâng cấp dây dắt, vòi nước, xà phòng và máy rửa heo tự động.</p>
+    <p>Nhiệm vụ chương 1: tắm sạch 1.000.000 chú heo. Xong chương thì sang nông trại mới, đông heo hơn. Mỗi con tắm xong cho bạn xu để nâng cấp dây dắt, vòi nước, xà phòng và máy rửa heo tự động.</p>
     <div class="how">
       <div><b>Đi &amp; bắt heo:</b> W A S D / phím mũi tên hoặc giữ chuột lên mặt đất. Điện thoại: kéo nút tròn bên trái. Dồn heo vào góc rồi chạm để bắt, dắt tới sân tắm.</div>
       <div><b>Xịt nước:</b> giữ chuột trái. Điện thoại: giữ cần ngắm bên phải, tâm ngắm nằm giữa màn hình nên tay không che con heo. Chỉ bùn trôi đi mới được tính.</div>
@@ -344,9 +344,9 @@ const COLS=[
   {body:'#f3b89e',light:'#f9dccd',dark:'#d9957a',snout:'#e7a283',spot:'#7f533f'}];
 const MUD=['#6b4423','#7a5230','#5a3a1e','#86603a','#4e321a'];
 const CHAPTERS=[
-  {name:'Trại Heo Đồng Quê',goal:100000,mult:1,sky:['#3d9ce0','#8fd0f2','#dcf2fb'],grass:['#8bd062','#59a63b'],roam:'#9fd8f5',tint:'#ffffff'},
-  {name:'Trại Heo Ven Sông',goal:500000,mult:3,sky:['#2a7fc4','#79c3ea','#d3f0fb'],grass:['#7fcf86','#3f9a5a'],roam:'#8fd0ee',tint:'#d6fff0'},
-  {name:'Trại Heo Cao Nguyên',goal:2000000,mult:10,sky:['#d9744c','#f4b57a','#fde3c0'],grass:['#b4cf62','#7d9a36'],roam:'#f3c69c',tint:'#fff0c2'}];
+  {name:'Trại Heo Đồng Quê',goal:1000000,mult:1,sky:['#3d9ce0','#8fd0f2','#dcf2fb'],grass:['#8bd062','#59a63b'],roam:'#9fd8f5',tint:'#ffffff'},
+  {name:'Trại Heo Ven Sông',goal:5000000,mult:3,sky:['#2a7fc4','#79c3ea','#d3f0fb'],grass:['#7fcf86','#3f9a5a'],roam:'#8fd0ee',tint:'#d6fff0'},
+  {name:'Trại Heo Cao Nguyên',goal:20000000,mult:10,sky:['#d9744c','#f4b57a','#fde3c0'],grass:['#b4cf62','#7d9a36'],roam:'#f3c69c',tint:'#fff0c2'}];
 function chapter(n){const i=(n||G.ch)-1,b=CHAPTERS[Math.min(i,CHAPTERS.length-1)],x=Math.max(0,i-CHAPTERS.length+1);
   return x?{...b,name:`${b.name} ${x+1}`,goal:b.goal*2**x,mult:b.mult*3**x}:b;}
 const soapMult=()=>1+.3*G.soap;
@@ -364,9 +364,9 @@ const SHOP=[
   {id:'nozzle',name:'Vòi phun to hơn',max:10,cost:l=>60*1.6**l,eff:l=>`Tia nước rộng ${100+20*l}%`},
   {id:'water',name:'Lượng nước mạnh hơn',max:10,cost:l=>70*1.6**l,eff:l=>`Lưu lượng nước ${100+20*l}%`},
   {id:'soap',name:'Xà phòng thơm',max:60,cost:l=>80*1.45**l,eff:l=>`Mỗi con heo x${(1+.3*l).toFixed(1).replace('.',',')} tiền`},
-  {id:'machines',name:'Mua máy rửa tự động',max:MAX_MACHINES,cost:l=>150*2**l,eff:l=>l?`${l} máy trong trại, chứa ${l*QUEUE_PER_MACHINE} con chờ`:'Chưa có máy'},
-  {id:'mspeed',name:'Nâng cấp máy rửa',max:40,need:'machines',cost:l=>80*1.3**l,eff:l=>`Mỗi máy ${fmtSec(machineT(l))}/con`},
-  {id:'hands',name:'Thuê người dắt heo vào máy',max:40,need:'machines',cost:l=>100*1.27**l,eff:l=>l?`${l} người, dắt ${fmtRate(handRate(l))}`:'Chưa thuê ai'}];
+  {id:'machines',name:'Mua máy rửa tự động',max:MAX_MACHINES,cost:l=>1000*2**l,eff:l=>l?`${l} máy trong trại, chứa ${l*QUEUE_PER_MACHINE} con chờ`:'Chưa có máy'},
+  {id:'mspeed',name:'Nâng cấp máy rửa',max:40,need:'machines',cost:l=>800*1.35**l,eff:l=>`Mỗi máy ${fmtSec(machineT(l))}/con`},
+  {id:'hands',name:'Thuê người dắt heo vào máy',max:40,need:'machines',cost:l=>1500*1.27**l,eff:l=>l?`${l} người, dắt ${fmtRate(handRate(l))}`:'Chưa thuê ai'}];
 const tool=()=>({r:18+4*G.nozzle, spread:6+3*G.nozzle, str:.36+.05*G.water, rate:300+50*G.water});
 // machines keep working while the game is closed (up to 8 hours)
 function applyOffline(){
