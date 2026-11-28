@@ -351,11 +351,11 @@ function chapter(n){const i=(n||G.ch)-1,b=CHAPTERS[Math.min(i,CHAPTERS.length-1)
   return x?{...b,name:`${b.name} ${x+1}`,goal:b.goal*2**x,mult:b.mult*3**x}:b;}
 const soapMult=()=>1+.3*G.soap;
 const MAX_MACHINES=8, QUEUE_PER_MACHINE=10;
-const machineT=(v=G.mspeed)=>Math.max(.15,30*.86**v);            // seconds per pig for one machine
+const machineT=(v=G.mspeed)=>Math.max(.15,30*.88**v);            // seconds per pig for one machine
 const handRate=h=>h?.3*h*1.12**h:0;                               // pigs/second the farmhands bring in
 const machineCap=()=>G.machines*QUEUE_PER_MACHINE;
 const machineRateNow=()=>G.machines?Math.min(G.machines/machineT(),handRate(G.hands)+(G.mq>0?G.machines/machineT():0)):0;
-const autoCoin=()=>8*soapMult()*chapter().mult;
+const autoCoin=()=>5*soapMult()*chapter().mult;
 const fmt=n=>{n=Math.floor(n||0);if(n>=1e9)return (n/1e9).toFixed(n>=1e10?0:1).replace('.',',')+' tỷ';if(n>=1e6)return (n/1e6).toFixed(n>=1e7?0:1).replace('.',',')+' triệu';return n.toLocaleString('vi-VN');};
 const fmtRate=r=>r<=0?'0 con':r<1?`1 con / ${Math.round(1/r)} giây`:`${r<10?r.toFixed(1).replace('.',','):fmt(r)} con/giây`;
 const fmtSec=t=>t>=1?`${Math.round(t)} giây`:`${t.toFixed(1).replace('.',',')} giây`;
