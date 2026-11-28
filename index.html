@@ -252,6 +252,9 @@ let DPR=1,CW=0,CH=0,S=1,OX=0,OY=0;
 const bgCache=document.createElement('canvas'), bctx=bgCache.getContext('2d');
 
 /* ---------- accounts & save (server when available, browser as fallback/cache) ---------- */
+// Accounts API: same site (Cloudflare Pages Functions) or a separate Cloudflare Worker when hosted on GitHub Pages.
+const API_BASE=location.hostname.endsWith('github.io')?'':'';
+const api=p=>API_BASE+'api/'+p;
 const ACC_KEY='tam-heo-accounts-v2', SES_KEY='tam-heo-session-v2';
 const G0={ch:1,washed:0,coins:0,total:0,lead:1,nozzle:0,water:0,soap:0,machine:0,autoAcc:0,t:0}, G={...G0};
 let user=null, TOKEN=null, SERVER=false, pushT=0, pushDirty=false;
@@ -262,7 +265,7 @@ function pushServer(force){
   if(!SERVER||!TOKEN||!pushDirty) return;
   if(!force&&performance.now()-pushT<90000) return;   // KV free tier: keep writes low
   pushT=performance.now(); pushDirty=false;
-  fetch('api/data',{method:'PUT',keepalive:true,headers:{'content-type':'application/json',authorization:'Bearer '+TOKEN},body:JSON.stringify({data:G})})
+  fetch(api('data'),{method:'PUT',keepalive:true,headers:{'content-type':'application/json',authorization:'Bearer '+TOKEN},body:JSON.stringify({data:G})})
     .then(r=>{if(!r.ok)pushDirty=true;}).catch(()=>{pushDirty=true;});
 }
 addEventListener('pagehide',()=>{save();pushServer(true);});
@@ -280,7 +283,7 @@ async function login(name,pw,remember){
   if(!pw) return 'Nhập một mật khẩu bất kỳ (dễ nhớ là được).';
   const key=name.toLowerCase(), a=accounts(), h=await hashPw(key,pw);
   const localOk=a[key]&&a[key].h===h;
-  let r=null; try{r=await fetch('api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,password:pw,remember})});}catch(e){}
+  let r=null; try{r=await fetch(api('login'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,password:pw,remember})});}catch(e){}
   if(r&&r.status===401) return 'Tên này đã có người dùng với mật khẩu khác. Nhập lại mật khẩu hoặc chọn tên khác.';
   if(r&&r.ok){
     const j=await r.json(); TOKEN=j.token; SERVER=true;
@@ -298,7 +301,7 @@ async function restoreSession(){
   const s=readSession(); if(!s||!s.key) return false; const a=accounts(), loc=a[s.key];
   if(s.token){
     TOKEN=s.token;
-    try{const r=await fetch('api/data',{headers:{authorization:'Bearer '+TOKEN}});
+    try{const r=await fetch(api('data'),{headers:{authorization:'Bearer '+TOKEN}});
       if(r.status===401){TOKEN=null;storeSession(false,null);return false;}
       if(r.ok){const j=await r.json();SERVER=true;useAccount(s.key,j.name,newer(j.data,loc&&loc.g));return true;}}catch(e){}
     if(loc){SERVER=true;useAccount(s.key,loc.name,loc.g);return true;}
@@ -308,7 +311,7 @@ async function restoreSession(){
   return false;
 }
 function logout(){
-  if(TOKEN) fetch('api/session',{method:'DELETE',headers:{authorization:'Bearer '+TOKEN}}).catch(()=>{});
+  if(TOKEN) fetch(api('session'),{method:'DELETE',headers:{authorization:'Bearer '+TOKEN}}).catch(()=>{});
   save();pushServer(true);try{localStorage.removeItem(SES_KEY);sessionStorage.removeItem(SES_KEY);}catch(e){}
   setTimeout(()=>location.reload(),150);
 }
@@ -1059,7 +1062,7 @@ $('loginForm').addEventListener('submit',async e=>{
 });
 $('logoutBtn').onclick=logout;
 $('startBtn').onclick=()=>{initAudio();goLandscape();$('ovStart').hidden=true;startGame();};
-fetch('api/health').then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{$('lgMode').textContent=j&&j.ok?'Tài khoản lưu trên máy chủ: đăng nhập ở máy nào cũng chơi tiếp được.':'Tài khoản lưu trên trình duyệt của máy này.';});
+fetch(api('health')).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{$('lgMode').textContent=j&&j.ok?'Tài khoản lưu trên máy chủ: đăng nhập ở máy nào cũng chơi tiếp được.':'Tài khoản lưu trên trình duyệt của máy này.';});
 $('hint').style.opacity=0;
 
 /* ---------- update ---------- */
