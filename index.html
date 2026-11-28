@@ -29,9 +29,10 @@
   color-scheme: light;
 }
 html,body{height:100%}
+html{background:#7cc456}
 [hidden]{display:none!important}
 body{margin:0;background:#8fd0f2;color:var(--ink);font-family:var(--body);overflow:hidden;-webkit-user-select:none;user-select:none}
-.layer{position:fixed;inset:0;width:100%;height:100%;display:block}
+.layer{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;display:block}
 #pig3d{pointer-events:none}
 #game{touch-action:none;cursor:none}
 .sign{background:var(--wood);border:3px solid var(--wood-dark);border-radius:14px;box-shadow:0 4px 0 var(--wood-deep);
@@ -68,9 +69,11 @@ button:focus-visible{outline:3px solid var(--water);outline-offset:3px}
   padding:8px 16px;font-weight:600;font-size:14px;line-height:1.45;pointer-events:none;transition:opacity .6s;width:max-content;max-width:min(520px,calc(100% - 400px));text-align:center}
 .stickpad{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);width:130px;height:130px;border-radius:50%;
   background:rgba(255,248,236,.45);border:3px solid rgba(122,74,38,.7);touch-action:none;z-index:5}
-#joy{left:max(20px,env(safe-area-inset-left,0px))}
-#aim{right:max(20px,env(safe-area-inset-right,0px));background:rgba(220,240,255,.45);border-color:rgba(42,111,153,.75)}
-#aimKnob{display:grid;place-items:center;background:#e4f4ff;border-color:#2a6f99;box-shadow:0 3px 0 #1d4d6b}
+#joyZone{position:fixed;left:0;top:70px;bottom:0;width:48%;z-index:4;touch-action:none}
+#joy{pointer-events:none;z-index:5;bottom:auto}
+#aim{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:210px;height:150px;border-radius:22px;z-index:5;touch-action:none;
+  background:rgba(220,240,255,.5);border:3px solid rgba(42,111,153,.8);display:grid;place-items:center;align-content:center;gap:4px;color:#1d4d6b;font:700 13px var(--body);text-align:center;line-height:1.25}
+#aim.on{background:rgba(120,200,255,.55)}
 .knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:var(--wood);border:3px solid var(--wood-dark);box-shadow:0 3px 0 var(--wood-deep)}
 #rotateMsg{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#7cc456;padding:24px;text-align:center}
 #rotateMsg .card{width:auto;max-width:320px;justify-items:center}
@@ -112,15 +115,15 @@ button:focus-visible{outline:3px solid var(--water);outline-offset:3px}
   .wash{flex:0 1 300px;padding:5px 10px 7px;gap:4px}.wash .row{font-size:15px}.wash .row.small{font-size:11.5px}.bar{height:10px}
   .icon-btn{width:40px;height:40px}.shop-btn{width:40px}.hud-r{gap:6px}
   .rot{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);padding:5px 7px 7px}.rot-lbl{font-size:13px}
-  .stickpad{width:116px;height:116px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
-  body .hint{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);max-width:calc(100% - 330px);font-size:12px;padding:5px 10px}
+  #aim{width:180px;height:120px}
+  body .hint{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 84px);max-width:min(560px,calc(100% - 32px));font-size:12px;padding:5px 10px}
 }
 #fade{position:fixed;inset:0;background:#fff8ec;opacity:0;pointer-events:none;transition:opacity .28s}
 .banner{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-family:var(--display);font-weight:800;
   font-size:clamp(26px,5vw,46px);color:#fff;-webkit-text-stroke:2px var(--wood-deep);text-shadow:0 4px 0 var(--wood-deep);
   pointer-events:none;text-align:center;white-space:nowrap;animation:pop .4s ease-out}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
-.overlay{position:fixed;inset:0;display:grid;place-items:center;background:rgba(40,70,30,.35);
+.overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(40,70,30,.35);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px;overflow:auto}
 .card{width:min(560px,100%);padding:26px 26px 22px;display:grid;gap:14px}
 .card h1,.card h2{font-family:var(--display);font-weight:800;margin:0;line-height:1;text-wrap:balance;color:var(--wood-deep)}
@@ -195,8 +198,9 @@ button:focus-visible{outline:3px solid var(--water);outline-offset:3px}
 <div class="sign hint" id="hint">Giữ chuột trái để phun nước. Kéo chuột phải (hoặc bấm mũi tên) để xoay heo, rửa cả bụng, lưng, chân.</div>
 <div class="banner" id="banner" hidden></div>
 <div id="fade" aria-hidden="true"></div>
+<div id="joyZone" hidden aria-label="Chạm và kéo để đi"></div>
 <div id="joy" class="stickpad" hidden><div id="knob" class="knob"></div></div>
-<div id="aim" class="stickpad" hidden aria-label="Cần xịt nước"><div id="aimKnob" class="knob"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2a6f99" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></div></div>
+<div id="aim" hidden aria-label="Bàn ngắm: giữ để xịt, kéo để di chuyển tâm ngắm"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2a6f99" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><span>Giữ để xịt<br>kéo để ngắm</span></div>
 <div id="rotateMsg"><div class="sign card">
   <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#5a3418" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
   <h2 style="font-size:26px">Xoay ngang điện thoại</h2><p>Game chơi ở màn hình ngang. Tắt khoá xoay màn hình nếu đang bật.</p></div></div>
@@ -273,7 +277,7 @@ const bgCache=document.createElement('canvas'), bctx=bgCache.getContext('2d');
 const API_BASE=location.hostname.endsWith('github.io')?'':'';
 const api=p=>API_BASE+'api/'+p;
 const ACC_KEY='tam-heo-accounts-v2', SES_KEY='tam-heo-session-v2';
-const G0={ch:1,washed:0,coins:0,total:0,lead:1,nozzle:0,water:0,soap:0,machine:0,autoAcc:0,t:0}, G={...G0};
+const G0={ch:1,washed:0,coins:0,total:0,lead:1,nozzle:0,water:0,soap:0,machines:0,mspeed:0,hands:0,mq:0,mAcc:0,hBuf:0,t:0}, G={...G0};
 let user=null, TOKEN=null, SERVER=false, pushT=0, pushDirty=false;
 const accounts=()=>{try{return JSON.parse(localStorage.getItem(ACC_KEY)||'{}')||{}}catch(e){return {}}};
 function writeLocal(){if(!user)return;try{const a=accounts();a[user.key]={...(a[user.key]||{}),name:user.name,g:{...G}};localStorage.setItem(ACC_KEY,JSON.stringify(a));}catch(e){}}
@@ -293,7 +297,7 @@ async function hashPw(key,pw){const t=key+'|'+pw+'|tam-heo';
 const newer=(a,b)=>(a&&a.t||0)>=(b&&b.t||0)?a:b;
 function storeSession(remember,s){try{localStorage.removeItem(SES_KEY);sessionStorage.removeItem(SES_KEY);(remember?localStorage:sessionStorage).setItem(SES_KEY,JSON.stringify(s));}catch(e){}}
 function readSession(){try{return JSON.parse(localStorage.getItem(SES_KEY)||sessionStorage.getItem(SES_KEY)||'null');}catch(e){return null;}}
-function useAccount(key,name,g){user={key,name};Object.assign(G,G0,g||{});}
+function useAccount(key,name,g){user={key,name};Object.assign(G,G0,g||{});if(g&&g.machine&&!g.machines){G.machines=1;G.mspeed=Math.min(40,g.machine);}delete G.machine;delete G.autoAcc;}
 async function login(name,pw,remember){
   name=name.trim().replace(/\s+/g,' ');
   if(!name) return 'Nhập tên người chơi nhé.';
@@ -346,30 +350,41 @@ const CHAPTERS=[
 function chapter(n){const i=(n||G.ch)-1,b=CHAPTERS[Math.min(i,CHAPTERS.length-1)],x=Math.max(0,i-CHAPTERS.length+1);
   return x?{...b,name:`${b.name} ${x+1}`,goal:b.goal*2**x,mult:b.mult*3**x}:b;}
 const soapMult=()=>1+.3*G.soap;
-const machineRate=L=>L?.04*L*1.12**L:0;
-const autoCoin=()=>3*soapMult()*chapter().mult;
+const MAX_MACHINES=8, QUEUE_PER_MACHINE=10;
+const machineT=(v=G.mspeed)=>Math.max(.15,30*.86**v);            // seconds per pig for one machine
+const handRate=h=>h?.3*h*1.12**h:0;                               // pigs/second the farmhands bring in
+const machineCap=()=>G.machines*QUEUE_PER_MACHINE;
+const machineRateNow=()=>G.machines?Math.min(G.machines/machineT(),handRate(G.hands)+(G.mq>0?G.machines/machineT():0)):0;
+const autoCoin=()=>8*soapMult()*chapter().mult;
 const fmt=n=>{n=Math.floor(n||0);if(n>=1e9)return (n/1e9).toFixed(n>=1e10?0:1).replace('.',',')+' tỷ';if(n>=1e6)return (n/1e6).toFixed(n>=1e7?0:1).replace('.',',')+' triệu';return n.toLocaleString('vi-VN');};
-const fmtRate=r=>r<1?`1 con / ${Math.round(1/r)} giây`:`${r<10?r.toFixed(1).replace('.',','):fmt(r)} con/giây`;
+const fmtRate=r=>r<=0?'0 con':r<1?`1 con / ${Math.round(1/r)} giây`:`${r<10?r.toFixed(1).replace('.',','):fmt(r)} con/giây`;
+const fmtSec=t=>t>=1?`${Math.round(t)} giây`:`${t.toFixed(1).replace('.',',')} giây`;
 const SHOP=[
   {id:'lead',name:'Dây dắt nhiều heo',max:6,cost:l=>150*2.2**(l-1),eff:l=>`Dắt ${l} con mỗi lần`},
-  {id:'nozzle',name:'Vòi phun to hơn',max:10,cost:l=>60*1.6**l,eff:l=>`Tia nước rộng ${100+25*l}%`},
+  {id:'nozzle',name:'Vòi phun to hơn',max:10,cost:l=>60*1.6**l,eff:l=>`Tia nước rộng ${100+20*l}%`},
   {id:'water',name:'Lượng nước mạnh hơn',max:10,cost:l=>70*1.6**l,eff:l=>`Lưu lượng nước ${100+20*l}%`},
   {id:'soap',name:'Xà phòng thơm',max:60,cost:l=>80*1.45**l,eff:l=>`Mỗi con heo x${(1+.3*l).toFixed(1).replace('.',',')} tiền`},
-  {id:'machine',name:'Máy rửa heo tự động',max:80,cost:l=>120*1.3**l,eff:l=>l?`Tự rửa ${fmtRate(machineRate(l))}`:'Chưa có máy'}];
-const tool=()=>({r:20+5*G.nozzle, spread:12+5*G.nozzle, str:.34+.05*G.water, rate:300+50*G.water});
-// machine keeps working while the game is closed (up to 8 hours)
+  {id:'machines',name:'Mua máy rửa tự động',max:MAX_MACHINES,cost:l=>150*2**l,eff:l=>l?`${l} máy trong trại, chứa ${l*QUEUE_PER_MACHINE} con chờ`:'Chưa có máy'},
+  {id:'mspeed',name:'Nâng cấp máy rửa',max:40,need:'machines',cost:l=>80*1.3**l,eff:l=>`Mỗi máy ${fmtSec(machineT(l))}/con`},
+  {id:'hands',name:'Thuê người dắt heo vào máy',max:40,need:'machines',cost:l=>100*1.27**l,eff:l=>l?`${l} người, dắt ${fmtRate(handRate(l))}`:'Chưa thuê ai'}];
+const tool=()=>({r:18+4*G.nozzle, spread:6+3*G.nozzle, str:.36+.05*G.water, rate:300+50*G.water});
+// machines keep working while the game is closed (up to 8 hours)
 function applyOffline(){
   const now=Date.now(); if(!G.t){G.t=now;return null;}
   const sec=Math.min(8*3600,Math.max(0,(now-G.t)/1000)); G.t=now;
-  if(!G.machine||sec<30) return null;
-  const n=Math.min(Math.floor(machineRate(G.machine)*sec),chapter().goal-G.washed); if(n<=0) return null;
-  const earn=n*autoCoin(); G.washed+=n; G.total+=n; G.coins+=earn; save(); return {n,earn,sec};
+  if(!G.machines||sec<30) return null;
+  const n=Math.floor(Math.min(G.machines/machineT()*sec, G.mq+handRate(G.hands)*sec, chapter().goal-G.washed)); if(n<=0) return null;
+  G.mq=Math.max(0,G.mq-n); const earn=n*autoCoin(); G.washed+=n; G.total+=n; G.coins+=earn; save(); return {n,earn,sec};
 }
-let autoEarned=0, autoShowT=0;
-function autoTick(dt){
-  if(!user||!G.machine) return; const goal=chapter().goal; if(G.washed>=goal) return;
-  G.autoAcc+=machineRate(G.machine)*dt;
-  if(G.autoAcc>=1){const k=Math.floor(G.autoAcc),n=Math.min(k,goal-G.washed);G.autoAcc-=k;G.washed+=n;G.total+=n;const e=n*autoCoin();G.coins+=e;autoEarned+=e;}
+let autoEarned=0, autoShowT=0, machineBusy=0, cleanSpawnAcc=0;
+function machineTick(dt){
+  if(!user||!G.machines) {machineBusy=0;return;} const goal=chapter().goal; if(G.washed>=goal){machineBusy=0;return;}
+  G.hBuf=Math.min((G.hBuf||0)+handRate(G.hands)*dt,G.machines*3);
+  G.mAcc=(G.mAcc||0)+dt*G.machines/machineT();
+  let n=0; while(G.mAcc>=1){if(G.mq>0)G.mq--;else if(G.hBuf>=1)G.hBuf--;else break;G.mAcc--;n++;}
+  if(G.mAcc>1)G.mAcc=1;
+  machineBusy=(G.mq>0||G.hBuf>=.2)?1:0;
+  if(n){n=Math.min(n,goal-G.washed);G.washed+=n;G.total+=n;const e=n*autoCoin();G.coins+=e;autoEarned+=e;cleanSpawnAcc+=n;}
   autoShowT-=dt; if(autoShowT<=0&&autoEarned>=1){autoShowT=1.5;floatCoin('+'+fmt(autoEarned));autoEarned=0;}
 }
 function floatCoin(t){const s=document.createElement('span');s.className='cfloat';s.textContent=t;$('coinStat').appendChild(s);setTimeout(()=>s.remove(),1300);}
@@ -403,7 +418,7 @@ const AX_X=new THREE.Vector3(1,0,0), AX_Y=new THREE.Vector3(0,1,0);
 
 /* ---------- resize & farm background ---------- */
 function resize(){
-  DPR=Math.min(2,window.devicePixelRatio||1); CW=innerWidth; CH=innerHeight;
+  DPR=Math.min(2,window.devicePixelRatio||1); const rc=bgCv.getBoundingClientRect(); CW=Math.round(rc.width)||innerWidth; CH=Math.round(rc.height)||innerHeight;
   for(const c of [bgCv,cv,bgCache]){c.width=CW*DPR|0;c.height=CH*DPR|0;}
   S=CW<760? Math.min(CW/780, CH/WH*1.15) : Math.min(CW/WW, CH/WH);
   OX=(CW-WW*S)/2; OY=CW<760? (CH-WH*S)*0.62 : (CH-WH*S)/2;
@@ -519,14 +534,14 @@ function partDefs(){
 }
 const DEFS=partDefs();
 
-function makePig(name){
-  const col={...pick(COLS)};
-  if(Math.random()<.4) col.spots=Array.from({length:5+(Math.random()*5|0)},()=>[rand(120,400),rand(40,220),rand(14,30)]);
+function makePig(name,colIn){
+  const col=colIn||{...pick(COLS)};
+  if(!colIn&&Math.random()<.4) col.spots=Array.from({length:5+(Math.random()*5|0)},()=>[rand(120,400),rand(40,220),rand(14,30)]);
   const p={name,col,s:rand(.86,1.05),dirt:Math.min(1,.55+(G.ch-1)*.12+rand(0,.2)),
     state:'enter',ox:-9,hop:0,walk:0,t:0,clean:0,mudA:1,blink:rand(1,3),blinkT:0,hitT:0,chk:0,dirty:false,ht:0,parts:[],legs:[],eyes:[]};
   p.hard=1.25-p.dirt*.45; p.target=Math.round(16+p.dirt*14);
   const g=new THREE.Group(), std=(o)=>new THREE.MeshStandardMaterial({roughness:.72,metalness:0,...o});
-  const washMesh=(geo,def,extra)=>{const part=makePart(def,col,p.dirt);const mesh=new THREE.Mesh(geo,std({map:part.tex,...extra}));mesh.userData.part=part;part.mesh=mesh;p.parts.push(part);composite(part,1);return mesh;};
+  const washMesh=(geo,def,extra)=>{const part=makePart(def,col,p.dirt);const mesh=new THREE.Mesh(geo,std({map:part.tex,...extra}));mesh.part=part;part.mesh=mesh;p.parts.push(part);composite(part,1);return mesh;};
   const body=washMesh(GEO.body,DEFS.body); body.scale.set(...BODY_S); g.add(body);
   const head=washMesh(GEO.head,DEFS.head); head.position.copy(HEAD); g.add(head);
   for(const sz of [1,-1]){
@@ -540,7 +555,7 @@ function makePig(name){
   for(const sz of [1,-1]){const ns=new THREE.Mesh(GEO.ball,std({color:new THREE.Color(col.dark).convertSRGBToLinear()}));ns.position.set(HEAD.x+.955,HEAD.y-.1,.11*sz);ns.scale.set(.03,.09,.06);g.add(ns);}
   const tail=new THREE.Mesh(GEO.tail,std({color:new THREE.Color(col.dark).convertSRGBToLinear()})); tail.position.set(-1.66,.28,0); tail.rotation.z=.6; g.add(tail);
   LEGS.forEach(([lx,lz],i)=>{
-    const piv=new THREE.Group(); piv.position.set(lx,-.55,lz);
+    const piv=new THREE.Group(); piv.name='leg'+i; piv.position.set(lx,-.55,lz);
     const leg=washMesh(GEO.leg,DEFS.legs[i]); leg.position.y=-.42; piv.add(leg);
     const hoof=new THREE.Mesh(GEO.hoof,std({color:0x4a3226})); hoof.position.y=-.92; piv.add(hoof);
     g.add(piv); p.legs.push(piv);
@@ -551,7 +566,7 @@ function makePig(name){
   placePig(p);
   return p;
 }
-function disposePig(p){if(!p)return;if(p.group.parent)p.group.parent.remove(p.group);if(p.shadow)roamScene.remove(p.shadow);p.group.traverse(o=>{if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});}
+function disposePig(p){if(!p)return;if(p.group.parent)p.group.parent.remove(p.group);if(p.shadow)roamScene.remove(p.shadow);if(p.lite)return;p.group.traverse(o=>{if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});}
 function placePig(p){p.group.position.set(p.ox,1.55*p.s+p.hop,0);}
 function pigScreen(p){
   const v=new THREE.Vector3(); p.group.updateMatrixWorld(); v.setFromMatrixPosition(p.group.matrixWorld).project(camera);
@@ -588,7 +603,7 @@ roamScene.background=SKY; roamScene.fog=new THREE.Fog(SKY,55,110);
 const camRoam=new THREE.PerspectiveCamera(42,1,.5,220);
 roamScene.add(new THREE.HemisphereLight(0xffffff,0x6fae4a,.62));
 {const d=new THREE.DirectionalLight(0xfff1d8,.85);d.position.set(-10,20,12);roamScene.add(d);roamScene.add(new THREE.AmbientLight(0xffffff,.18));}
-const PEN={x0:-21,x1:-5,z0:-8,z1:8,gate:2.4};     // mud pen, gate on its right side
+const PEN={x0:-36,x1:-5,z0:-14,z1:14,gate:2.6};     // mud pen, gate on its right side
 const CPEN={x0:3,x1:16,z0:-18,z1:-9,gate:0};       // clean pen
 const WASH={x:9,z:3,r:3};
 const GROUND=new THREE.Plane(new THREE.Vector3(0,1,0),0);
@@ -646,16 +661,16 @@ function buildWorld(){
   const reel=new THREE.Mesh(new THREE.TorusGeometry(.6,.2,10,24),matC('#2f7d3a'));reel.position.set(WASH.x+4,1,WASH.z-1.5);reel.rotation.y=Math.PI/2;roamScene.add(reel);
   box(.2,1.6,.2,'#8a8f96',WASH.x+4,.8,WASH.z-1.5);
   // barn & silo
-  box(11,6,7,'#c7443a',-12,3,-19.5);
+  box(11,6,7,'#c7443a',-16,3,-21);
   const roofG=new THREE.CylinderGeometry(6.4,6.4,7.6,3).rotateX(-Math.PI/2);
-  const roof=new THREE.Mesh(roofG,matC('#8e2d26'));roof.scale.set(1,.42,1);roof.position.set(-12,6+3.2*.42,-19.5);roamScene.add(roof);
-  box(3.4,4.2,.12,'#a8352d',-12,2.1,-15.95);
-  for(const s of [1,-1]){const b=box(5.2,.25,.14,'#fbf3e4',-12,2.1,-15.88);b.rotation.z=s*.9;}
-  box(3.6,.25,.14,'#fbf3e4',-12,4.25,-15.88);
-  const silo=new THREE.Mesh(new THREE.CylinderGeometry(1.8,1.8,9,24),matC('#b9c2c9'));silo.position.set(-4,4.5,-20);roamScene.add(silo);
-  const dome=new THREE.Mesh(new THREE.SphereGeometry(1.8,24,12,0,Math.PI*2,0,Math.PI/2),matC('#d3dade'));dome.position.set(-4,9,-20);roamScene.add(dome);
-  for(const [x,z,s] of [[-28,-4,1.1],[-27,11,1],[22,-3,1.2],[23,10,1],[-2,15,.9],[18,-20,1.1],[-30,-18,1.3]]) tree(x,z,s);
-  const hay=matC('#e7bf52');for(const [x,z] of [[-2,-11],[0,-12.2],[-24,2]]){const h=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1.4,20),hay);h.rotation.x=Math.PI/2;h.position.set(x,1,z);roamScene.add(h);}
+  const roof=new THREE.Mesh(roofG,matC('#8e2d26'));roof.scale.set(1,.42,1);roof.position.set(-16,6+3.2*.42,-21);roamScene.add(roof);
+  box(3.4,4.2,.12,'#a8352d',-16,2.1,-17.45);
+  for(const s of [1,-1]){const b=box(5.2,.25,.14,'#fbf3e4',-16,2.1,-17.38);b.rotation.z=s*.9;}
+  box(3.6,.25,.14,'#fbf3e4',-16,4.25,-17.38);
+  const silo=new THREE.Mesh(new THREE.CylinderGeometry(1.8,1.8,9,24),matC('#b9c2c9'));silo.position.set(-7,4.5,-22);roamScene.add(silo);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(1.8,24,12,0,Math.PI*2,0,Math.PI/2),matC('#d3dade'));dome.position.set(-7,9,-22);roamScene.add(dome);
+  for(const [x,z,s] of [[-42,-4,1.1],[-41,12,1],[45,-3,1.2],[44,12,1],[-2,19,.9],[22,-22,1.1],[-34,-22,1.3],[0,-26,1.2]]) tree(x,z,s);
+  const hay=matC('#e7bf52');for(const [x,z] of [[-1,-14],[1,-15.2],[-40,20]]){const h=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1.4,20),hay);h.rotation.x=Math.PI/2;h.position.set(x,1,z);roamScene.add(h);}
   const tuft=new THREE.ConeGeometry(.14,.5,5), tm=[matC('#4f9a35'),matC('#6dbb48')], fl=[matC('#ffffff'),matC('#ffe066')], fg=new THREE.SphereGeometry(.13,8,6);
   const inside=(x,z,p,m)=>x>p.x0-m&&x<p.x1+m&&z>p.z0-m&&z<p.z1+m;
   const inst=[tm[0],tm[1],fl[0],fl[1]].map((mt,i)=>new THREE.InstancedMesh(i<2?tuft:fg,mt,200)), cnt=[0,0,0,0], o=new THREE.Object3D();
@@ -667,8 +682,8 @@ const ring=new THREE.Mesh(new THREE.RingGeometry(WASH.r-.35,WASH.r,48),new THREE
 ring.rotation.x=-Math.PI/2; ring.position.set(WASH.x,.17,WASH.z); roamScene.add(ring);
 const shadowGeo=new THREE.CircleGeometry(1,24), shadowMat=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.2,depthWrite:false});
 function mkShadow(r){const m=new THREE.Mesh(shadowGeo,shadowMat);m.rotation.x=-Math.PI/2;m.scale.set(r,r*.62,1);roamScene.add(m);return m;}
-function makeFarmer(){
-  const g=new THREE.Group(), skin=matC('#f1c7a0'), shirt=matC('#d9483b'), jeans=matC('#3d6fb6'), boot=matC('#5a3a22'), straw=matC('#e9c46a'), dark=matC('#2b1a14');
+function makeFarmer(shirtCol){
+  const g=new THREE.Group(), skin=matC('#f1c7a0'), shirt=matC(shirtCol||'#d9483b'), jeans=matC('#3d6fb6'), boot=matC('#5a3a22'), straw=matC('#e9c46a'), dark=matC('#2b1a14');
   const legs=[],arms=[];
   for(const z of [.2,-.2]){const pv=new THREE.Group();pv.position.set(0,.95,z);const l=new THREE.Mesh(new THREE.CylinderGeometry(.14,.13,.9,12),jeans);l.position.y=-.45;pv.add(l);box(.4,.18,.26,boot,.08,-.88,0,pv);g.add(pv);legs.push(pv);}
   const torso=new THREE.Mesh(new THREE.CylinderGeometry(.36,.4,1,16),shirt);torso.position.y=1.45;g.add(torso);
@@ -686,17 +701,39 @@ function makeFarmer(){
   return {g,legs,arms,hand:arms[0].h,shadow:mkShadow(.9)};
 }
 buildWorld();
-let machineGroup, machineHint, machineRollers=[];
-(function buildMachine(){
-  const g=new THREE.Group(); g.position.set(17.5,0,1); roamScene.add(g); machineGroup=g;
-  box(5,3.2,3.6,'#4a90c2',0,1.6,0,g); box(5.4,.4,4,'#2f6a99',0,3.4,0,g); box(2,2.2,.1,'#1d3d5a',0,1.1,1.81,g);
-  box(3,.3,5,'#6f695f',-4,.15,1,g);
+// machine yard: up to 8 machines in two rows, one drop zone in the middle
+const MZONE={x:27,z:2,r:3.4};
+const MSLOTS=[[19,-4.5],[25,-4.5],[31,-4.5],[37,-4.5],[19,8.5],[25,8.5],[31,8.5],[37,8.5]];
+const machines=[], machineRollers=[];
+let slotHint, zoneBoard, zoneBoardCtx, zoneBoardTex, zoneText='';
+(function buildMachines(){
   const st=canvasTex(64,64,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#ffd35a':'#3aa7e6';c.fillRect(i*8,0,8,h);}});
-  for(const x of [-1.7,1.7]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,2.6,18),new THREE.MeshStandardMaterial({map:st,roughness:.6}));r.position.set(x,1.4,2.25);g.add(r);machineRollers.push(r);}
-  const b=board('MÁY RỬA TỰ ĐỘNG',4.6); b.position.set(0,4.3,1.2); g.add(b);
-  for(let i=0;i<5;i++){const s2=new THREE.Mesh(new THREE.SphereGeometry(.25+i*.05,10,8),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.85}));s2.position.set(-1.5+i*.75,3.75+(i%2)*.25,.4);g.add(s2);}
-  machineHint=sign('MÁY RỬA: MUA Ở CỬA HÀNG',17.5,2,0,5.5);
+  const rm=new THREE.MeshStandardMaterial({map:st,roughness:.6}), body=matC('#4a90c2'), roof=matC('#2f6a99'), dark=matC('#1d3d5a'), foam=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.85});
+  MSLOTS.forEach(([x,z],i)=>{
+    const g=new THREE.Group(); g.position.set(x,0,z); if(z>MZONE.z) g.rotation.y=Math.PI; roamScene.add(g); g.visible=false;
+    box(4.6,3,3.4,body,0,1.5,0,g); box(5,.4,3.8,roof,0,3.2,0,g); box(1.9,2.1,.1,dark,0,1.05,1.71,g);
+    for(const dx of [-1.5,1.5]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,2.4,16),rm);r.position.set(dx,1.3,2.1);g.add(r);machineRollers.push(r);}
+    const b=board(`MÁY ${i+1}`,2.6); b.position.set(0,4,1.1); g.add(b);
+    for(let k=0;k<4;k++){const s2=new THREE.Mesh(new THREE.SphereGeometry(.22+k*.05,10,8),foam);s2.position.set(-1.2+k*.8,3.55+(k%2)*.22,.3);g.add(s2);}
+    machines.push(g);
+  });
+  const zone=new THREE.Mesh(new THREE.CylinderGeometry(MZONE.r,MZONE.r+.15,.12,40),matC('#c9d9c0'));zone.position.set(MZONE.x,.06,MZONE.z);roamScene.add(zone);
+  slotHint=sign('MUA MÁY Ở CỬA HÀNG',MSLOTS[0][0],MSLOTS[0][1]+2,0,5);
+  const [c,x]=canvas2(512,128); zoneBoardCtx=x; zoneBoardTex=new THREE.CanvasTexture(c); zoneBoardTex.encoding=THREE.sRGBEncoding;
+  const m=matC('#c99a62'); zoneBoard=new THREE.Mesh(new THREE.BoxGeometry(6,1.5,.12),[m,m,m,m,new THREE.MeshStandardMaterial({map:zoneBoardTex,roughness:.9}),m]);
+  const post=box(.18,2.4,.18,'#8a5a32',MZONE.x-3.8,1.2,MZONE.z); zoneBoard.position.set(MZONE.x-3.8,2.9,MZONE.z); roamScene.add(zoneBoard);
 })();
+const mzoneRing=new THREE.Mesh(new THREE.RingGeometry(MZONE.r-.35,MZONE.r,48),new THREE.MeshBasicMaterial({color:0xf2b632,transparent:true,opacity:.5,depthWrite:false}));
+mzoneRing.rotation.x=-Math.PI/2; mzoneRing.position.set(MZONE.x,.14,MZONE.z); roamScene.add(mzoneRing);
+function refreshMachines(){
+  machines.forEach((g,i)=>g.visible=i<G.machines);
+  const next=MSLOTS[G.machines]; slotHint.visible=!!next; if(next){slotHint.position.set(next[0],0,next[1]+(next[1]>MZONE.z?-2:2));}
+  const t=G.machines?`KHU MÁY RỬA · CHỜ ${Math.floor(G.mq)}/${machineCap()}`:'KHU MÁY RỬA (CHƯA CÓ MÁY)';
+  if(t!==zoneText){zoneText=t;const c=zoneBoardCtx,W=512,H=128;c.fillStyle='#ecc57d';c.fillRect(0,0,W,H);c.strokeStyle='#7a4a26';c.lineWidth=14;c.strokeRect(0,0,W,H);
+    let f=52;c.font=`800 ${f}px "Baloo 2", "Trebuchet MS", sans-serif`;const tw=c.measureText(t).width;if(tw>W-40){f=Math.floor(f*(W-40)/tw);c.font=`800 ${f}px "Baloo 2", "Trebuchet MS", sans-serif`;}
+    c.fillStyle='#5a3418';c.textAlign='center';c.textBaseline='middle';c.fillText(t,W/2,H/2+3);zoneBoardTex.needsUpdate=true;}
+}
+
 const farmer=makeFarmer();
 const ropeMat=matC('#8a5a32'), ropeGeo=new THREE.CylinderGeometry(.05,.05,1,6), rope=[];
 for(let i=0;i<8;i++){const m=new THREE.Mesh(ropeGeo,ropeMat);m.visible=false;roamScene.add(m);rope.push(m);}
@@ -716,19 +753,39 @@ function crossBlocked(a,b,o,pens,vertical){
   return false;
 }
 function moveFarmer(dx,dz){
-  const nx=Math.max(-40,Math.min(32,F.x+dx)), nz=Math.max(-26,Math.min(20,F.z+dz));
+  const nx=Math.max(-46,Math.min(46,F.x+dx)), nz=Math.max(-26,Math.min(24,F.z+dz));
   if(!crossBlocked(F.x,nx,F.z,[PEN,CPEN],true)) F.x=nx;
   if(!crossBlocked(F.z,nz,F.x,[PEN,CPEN],false)) F.z=nz;
 }
 function clampPen(p,pen,m){p.rx=Math.max(pen.x0+m,Math.min(pen.x1-m,p.rx));p.rz=Math.max(pen.z0+m,Math.min(pen.z1-m,p.rz));}
 function randIn(pen,m){return {x:rand(pen.x0+m,pen.x1-m),z:rand(pen.z0+m,pen.z1-m)};}
 function legAnim(legs,walk,amt){legs.forEach((l,i)=>{l.rotation.z=amt?Math.sin(walk*11+(i===0||i===3?0:Math.PI))*.5*amt:l.rotation.z*.85;});}
-let penPigs=[], cleanPigs=[], washQueue=[], spawnCd=0, chapterShown=false;
-const PEN_MAX=8, CLEAN_MAX=6;
+/* ---------- herd: cheap shared-texture pigs for pens, full paintable pig only on the wash pad ---------- */
+const TEMPL={dirty:[],clean:[]};
+function buildTemplates(){
+  for(let i=0;i<4;i++){
+    const col={...COLS[i%3]}; if(i===3) col.spots=Array.from({length:7},()=>[rand(120,400),rand(40,220),rand(14,30)]);
+    const d=makePig('mẫu',col); TEMPL.dirty.push(d);
+    const c=makePig('mẫu',col); c.parts.forEach(q=>{c.mudA=0;composite(q,0);}); TEMPL.clean.push(c);
+  }
+}
+function makeLite(name,clean,k){
+  if(k==null) k=Math.random()*TEMPL.dirty.length|0;
+  const t=(clean?TEMPL.clean:TEMPL.dirty)[k], g=t.group.clone();
+  const p={name,lite:true,k,col:t.col,s:rand(.86,1.05),group:g,legs:[0,1,2,3].map(i=>g.getObjectByName('leg'+i)),walk:0,head:rand(0,6.28),seed:rand(0,100),pause:rand(0,2),rx:0,rz:0};
+  g.scale.setScalar(p.s); p.shadow=mkShadow(1.9*p.s); roamScene.add(g); return p;
+}
+let penPigs=[], cleanPigs=[], washQueue=[], spawnCd=0, chapterShown=false, cleanCd=0;
+const PEN_MAX=22, CLEAN_MAX=14;
 function spawnPenPig(){
-  const p=makePig(pick(NAMES)); p.rstate='roam'; p.head=rand(0,6.28); p.seed=rand(0,100); p.pause=rand(0,2);
-  let t=0; do{const q=randIn(PEN,2.2);p.rx=q.x;p.rz=q.z;t++;}while(t<30&&(penPigs.some(o=>Math.hypot(o.rx-p.rx,o.rz-p.rz)<3.2)||Math.hypot(F.x-p.rx,F.z-p.rz)<6));
-  p.shadow=mkShadow(1.9*p.s); roamScene.add(p.group); placeRoam(p,0); penPigs.push(p); return p;
+  const p=makeLite(pick(NAMES),false); p.rstate='roam';
+  let t=0; do{const q=randIn(PEN,2.2);p.rx=q.x;p.rz=q.z;t++;}while(t<30&&(penPigs.some(o=>Math.hypot(o.rx-p.rx,o.rz-p.rz)<3)||Math.hypot(F.x-p.rx,F.z-p.rz)<6));
+  placeRoam(p,0); penPigs.push(p); return p;
+}
+function addCleanPig(name,k,x,z){
+  const p=makeLite(name,true,k); p.rstate='clean';
+  const s=randIn(CPEN,2); p.rx=x??s.x; p.rz=z??s.z; placeRoam(p,0);
+  cleanPigs.push(p); while(cleanPigs.length>CLEAN_MAX) disposePig(cleanPigs.shift()); return p;
 }
 const inWork=()=>F.leads.length+washQueue.length+(pig&&!pig.idle&&pig.state!=='leaving'?1:0);
 const penWant=()=>Math.min(PEN_MAX,Math.max(0,chapter().goal-G.washed-inWork()));
@@ -739,16 +796,26 @@ function resetFarm(){
   while(penPigs.length<penWant()) spawnPenPig();
 }
 function applyChapter(){
-  const c=chapter(); SKY.set(c.roam).convertSRGBToLinear(); roamScene.fog.color.copy(SKY); groundMat.color.set(c.tint); drawBg();
-  machineGroup.visible=G.machine>0; machineHint.visible=!G.machine;
+  const c=chapter(); SKY.set(c.roam).convertSRGBToLinear(); roamScene.fog.color.copy(SKY); groundMat.color.set(c.tint); drawBg(); refreshMachines();
 }
 function catchPig(p){
   p.rstate='led'; penPigs.splice(penPigs.indexOf(p),1); F.leads.push(p); oink();
-  banner(F.leads.length<G.lead?`Bắt được ${p.name}! (${F.leads.length}/${G.lead})`:`Bắt được ${p.name}! Dắt tới sân tắm`);
+  banner(F.leads.length<G.lead?`Bắt được ${p.name}! (${F.leads.length}/${G.lead})`:`Đủ ${G.lead} con! Dắt tới sân tắm hoặc khu máy rửa`);
 }
 function placeRoam(p,sp){
   p.group.position.set(p.rx,1.55*p.s+(sp>.1?Math.abs(Math.sin(p.walk*11))*.06:0),p.rz);
   p.group.quaternion.setFromAxisAngle(AX_Y,p.head); p.shadow.position.set(p.rx,.03,p.rz);
+}
+function wander(p,pen,dt,speed){
+  let vx=0,vz=0;
+  if(p.pause>0) p.pause-=dt;
+  else if(!p.wt||Math.hypot(p.wt.x-p.rx,p.wt.z-p.rz)<.5){p.wt=randIn(pen,2);p.pause=rand(.5,3);}
+  else{const tx=p.wt.x-p.rx,tz=p.wt.z-p.rz,td=Math.hypot(tx,tz);vx=tx/td*speed;vz=tz/td*speed;}
+  return [vx,vz];
+}
+function stepPig(p,vx,vz,dt){
+  p.rx+=vx*dt;p.rz+=vz*dt; const sp=Math.hypot(vx,vz); if(sp>.1)p.head=lerpA(p.head,Math.atan2(-vz,vx),dt*7);
+  p.walk+=dt*Math.min(1.6,sp/2.5+.2); legAnim(p.legs,p.walk,sp>.1?Math.min(1,sp/2):0); return sp;
 }
 const ropes=[];
 function ropeFor(i){while(ropes.length<=i){const segs=[];for(let k=0;k<6;k++){const m=new THREE.Mesh(ropeGeo,ropeMat);m.visible=false;roamScene.add(m);segs.push(m);}ropes.push(segs);}return ropes[i];}
@@ -756,55 +823,63 @@ function drawRope(segs,a,b){
   const pts=[];for(let i=0;i<=segs.length;i++){const k=i/segs.length;pts.push(new THREE.Vector3().lerpVectors(a,b,k).add(new THREE.Vector3(0,-Math.sin(Math.PI*k)*.6,0)));}
   segs.forEach((r,i)=>{const p0=pts[i],d=new THREE.Vector3().subVectors(pts[i+1],p0);r.visible=true;r.position.copy(p0).addScaledVector(d,.5);r.scale.set(1,d.length(),1);r.quaternion.setFromUnitVectors(AX_Y,d.normalize());});
 }
+/* farmhands: visible helpers walking pigs from the mud pen to the machine yard */
+const hands=[];
+function syncHands(){
+  const want=Math.min(4,G.machines?G.hands:0);
+  while(hands.length<want){const h=makeFarmer('#4f9a3a');h.g.scale.setScalar(1.3);h.x=PEN.x1+1;h.z=rand(-2,2);h.head=0;h.walk=0;h.toZone=true;h.pig=null;h.phase=hands.length*.25;hands.push(h);}
+  while(hands.length>want){const h=hands.pop();roamScene.remove(h.g);roamScene.remove(h.shadow);if(h.pig)disposePig(h.pig);}
+}
+function updateHands(dt){
+  for(const h of hands){
+    if(h.toZone&&!h.pig){h.pig=makeLite(pick(NAMES),false);h.pig.rx=h.x-2;h.pig.rz=h.z;}
+    const tx=h.toZone?MZONE.x-1:PEN.x1+1.5, tz=h.toZone?MZONE.z+(h.phase-.4)*3:(h.phase-.4)*6;
+    const dx=tx-h.x,dz=tz-h.z,d=Math.hypot(dx,dz);
+    if(d<.6){ if(h.toZone&&h.pig){disposePig(h.pig);h.pig=null;} h.toZone=!h.toZone; }
+    else{const sp=4.5;h.x+=dx/d*sp*dt;h.z+=dz/d*sp*dt;h.head=lerpA(h.head,Math.atan2(-dz,dx),dt*8);h.walk+=dt;}
+    h.g.position.set(h.x,Math.abs(Math.sin(h.walk*11))*.07,h.z);h.g.rotation.y=h.head;h.shadow.position.set(h.x,.03,h.z);
+    h.legs.forEach((l,i)=>l.rotation.z=Math.sin(h.walk*11+i*Math.PI)*.6);
+    if(h.pig){const p=h.pig,bx=h.x-Math.cos(h.head)*2.6,bz=h.z+Math.sin(h.head)*2.6,ex=bx-p.rx,ez=bz-p.rz,ed=Math.hypot(ex,ez);let sp=0;
+      if(ed>.2){sp=Math.min(8,ed*3);p.rx+=ex/ed*sp*dt;p.rz+=ez/ed*sp*dt;}p.head=lerpA(p.head,Math.atan2(-(h.z-p.rz),h.x-p.rx),dt*8);
+      p.walk+=dt*Math.min(1.6,sp/2.5+.2);legAnim(p.legs,p.walk,sp>.1?1:0);placeRoam(p,sp);}
+  }
+}
 function updateRoam(dt,now){
   const busy=paused();
   let ix=(keys.has('r')?1:0)-(keys.has('l')?1:0)+J.x, iz=(keys.has('d')?1:0)-(keys.has('u')?1:0)+J.y;
   if(ix||iz) F.target=null;
   else if(F.target){const dx=F.target.x-F.x,dz=F.target.z-F.z,d=Math.hypot(dx,dz);if(d<.35)F.target=null;else{ix=dx/d;iz=dz/d;}}
-  const il=Math.hypot(ix,iz), moving=il>.05&&!busy;
-  if(moving){const sp=7.5*Math.min(1,il);ix/=il;iz/=il;moveFarmer(ix*sp*dt,iz*sp*dt);F.head=lerpA(F.head,Math.atan2(-iz,ix),dt*12);F.walk+=dt;}
+  const il=Math.hypot(ix,iz), moving=il>.12&&!busy;
+  if(moving){const sp=8.5*Math.min(1,il);ix/=il;iz/=il;moveFarmer(ix*sp*dt,iz*sp*dt);F.head=lerpA(F.head,Math.atan2(-iz,ix),dt*20);F.walk+=dt*Math.min(1,il);}
   farmer.g.position.set(F.x,moving?Math.abs(Math.sin(F.walk*11))*.08:0,F.z); farmer.g.rotation.y=F.head;
   farmer.legs.forEach((l,i)=>{l.rotation.z=moving?Math.sin(F.walk*11+i*Math.PI)*.6:l.rotation.z*.8;});
   farmer.arms.forEach((a,i)=>{a.pv.rotation.z=moving?Math.sin(F.walk*11+(1-i)*Math.PI)*.5:a.pv.rotation.z*.8;});
   if(F.leads.length) farmer.arms[0].pv.rotation.z=-.7;
   farmer.shadow.position.set(F.x,.03,F.z);
-  // keep the mud pen stocked from the chapter's herd
-  spawnCd-=dt; if(spawnCd<=0&&penPigs.length<penWant()){spawnPenPig();spawnCd=.4;}
-  for(const p of penPigs){
-    let vx=0,vz=0;
+  spawnCd-=dt; if(spawnCd<=0&&penPigs.length<penWant()){spawnPenPig();spawnCd=.25;}
+  cleanCd-=dt; if(cleanCd<=0&&cleanSpawnAcc>=1){cleanSpawnAcc=0;cleanCd=1.5;addCleanPig(pick(NAMES),null);}
+  for(const p of [...penPigs]){
     const dx=p.rx-F.x,dz=p.rz-F.z,d=Math.hypot(dx,dz)||1;
-    if(F.leads.length<G.lead&&d<2.4&&!busy){catchPig(p);continue;}
-    if(d<6){const j=Math.sin(now*2.6+p.seed)*.7;vx=(dx/d-dz/d*j)*4.3;vz=(dz/d+dx/d*j)*4.3;p.pause=0;}
-    else if(p.pause>0) p.pause-=dt;
-    else if(!p.wt||Math.hypot(p.wt.x-p.rx,p.wt.z-p.rz)<.5){p.wt=randIn(PEN,2);p.pause=rand(.4,2.5);}
-    else{const tx=p.wt.x-p.rx,tz=p.wt.z-p.rz,td=Math.hypot(tx,tz);vx=tx/td*1.5;vz=tz/td*1.5;}
-    p.rx+=vx*dt;p.rz+=vz*dt;clampPen(p,PEN,1.6);
-    const sp=Math.hypot(vx,vz); if(sp>.1)p.head=lerpA(p.head,Math.atan2(-vz,vx),dt*7);
-    p.walk+=dt*Math.min(1.6,sp/2.5+.2); legAnim(p.legs,p.walk,sp>.1?Math.min(1,sp/2):0); placeRoam(p,sp);
+    if(F.leads.length<G.lead&&d<3.2&&!busy){catchPig(p);continue;}
+    let vx,vz;
+    if(d<5.5){const j=Math.sin(now*2.2+p.seed)*.6;vx=(dx/d-dz/d*j)*3.6;vz=(dz/d+dx/d*j)*3.6;p.pause=0;}
+    else [vx,vz]=wander(p,PEN,dt,1.4);
+    const sp=stepPig(p,vx,vz,dt); clampPen(p,PEN,1.6); placeRoam(p,sp);
   }
-  // led pigs follow in a line behind the farmer
   let lx=F.x,lz=F.z,lh=F.head;
   F.leads.forEach(p=>{
     const bx=lx-Math.cos(lh)*3,bz=lz+Math.sin(lh)*3,tx=bx-p.rx,tz=bz-p.rz,td=Math.hypot(tx,tz);let sp=0;
-    if(td>.2){sp=Math.min(9,td*3);p.rx+=tx/td*sp*dt;p.rz+=tz/td*sp*dt;}
+    if(td>.2){sp=Math.min(10,td*3.5);p.rx+=tx/td*sp*dt;p.rz+=tz/td*sp*dt;}
     p.head=lerpA(p.head,Math.atan2(-(lz-p.rz),lx-p.rx),dt*8);
     p.walk+=dt*Math.min(1.6,sp/2.5+.2); legAnim(p.legs,p.walk,sp>.1?Math.min(1,sp/2):0); placeRoam(p,sp);
     lx=p.rx;lz=p.rz;lh=p.head;
   });
-  for(const p of cleanPigs){
-    let vx=0,vz=0;
-    if(p.pause>0)p.pause-=dt;
-    else if(!p.wt||Math.hypot(p.wt.x-p.rx,p.wt.z-p.rz)<.5){p.wt=randIn(CPEN,2);p.pause=rand(1,4);}
-    else{const tx=p.wt.x-p.rx,tz=p.wt.z-p.rz,td=Math.hypot(tx,tz);vx=tx/td*1.1;vz=tz/td*1.1;}
-    p.rx+=vx*dt;p.rz+=vz*dt;clampPen(p,CPEN,1.8);
-    const sp=Math.hypot(vx,vz); if(sp>.1)p.head=lerpA(p.head,Math.atan2(-vz,vx),dt*7);
-    p.walk+=dt*Math.min(1.6,sp/2.5+.2); legAnim(p.legs,p.walk,sp>.1?Math.min(1,sp/2):0); placeRoam(p,sp);
-  }
+  for(const p of cleanPigs){const [vx,vz]=wander(p,CPEN,dt,1.1);const sp=stepPig(p,vx,vz,dt);clampPen(p,CPEN,1.8);placeRoam(p,sp);}
   for(const list of [penPigs,cleanPigs]) for(let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++){
-    const a=list[i],b=list[j],dx=b.rx-a.rx,dz=b.rz-a.rz,d=Math.hypot(dx,dz)||.01,m=2.6*(a.s+b.s)/2;
-    if(d<m){const k=(m-d)/d*.5;a.rx-=dx*k;a.rz-=dz*k;b.rx+=dx*k;b.rz+=dz*k;}
+    const a=list[i],b=list[j],dx=b.rx-a.rx,dz=b.rz-a.rz; if(Math.abs(dx)>3||Math.abs(dz)>3) continue;
+    const d=Math.hypot(dx,dz)||.01,m=2.5*(a.s+b.s)/2; if(d<m){const k=(m-d)/d*.5;a.rx-=dx*k;a.rz-=dz*k;b.rx+=dx*k;b.rz+=dz*k;}
   }
-  // ropes: hand → first pig, then pig → pig
+  syncHands(); updateHands(dt);
   ropes.forEach(s=>s.forEach(m=>m.visible=false));
   if(F.leads.length){
     farmer.g.updateMatrixWorld();
@@ -813,35 +888,47 @@ function updateRoam(dt,now){
     if(!busy&&Math.hypot(F.x-WASH.x,F.z-WASH.z)<WASH.r+.3){
       washQueue=F.leads.splice(0); washQueue.forEach(q=>q.rstate='wash'); F.target=null;
       ropes.forEach(s=>s.forEach(m=>m.visible=false)); fade(()=>startWash(washQueue.shift()));
-    }
+    } else if(!busy&&Math.hypot(F.x-MZONE.x,F.z-MZONE.z)<MZONE.r+.3){
+      if(!G.machines){ if(!F.mzWarn){F.mzWarn=true;banner('Chưa có máy rửa. Mua máy ở Cửa hàng nhé!');} }
+      else{
+        const room=Math.floor(machineCap()-G.mq), k=Math.min(room,F.leads.length);
+        if(k>0){for(const p of F.leads.splice(0,k)) disposePig(p); G.mq+=k; save(); ding(); refreshMachines();
+          banner(`Đã giao ${k} con cho máy rửa (chờ ${Math.floor(G.mq)}/${machineCap()})`);}
+        else if(!F.mzWarn){F.mzWarn=true;banner('Máy đang đầy hàng chờ, đợi một chút hoặc mua thêm máy');}
+      }
+    } else F.mzWarn=false;
   }
   ring.material.opacity=F.leads.length?.55+Math.sin(now*6)*.3:.35+Math.sin(now*2)*.1;
   ring.scale.setScalar(F.leads.length?1+Math.sin(now*6)*.05:1);
-  machineRollers.forEach((r,i)=>r.rotation.y+=dt*Math.min(18,3+machineRate(G.machine))*(i?-1:1));
-  const cx=F.x, cz=F.z+17, cy=18, k=F.snap?1:1-Math.exp(-5*dt); F.snap=false;
+  mzoneRing.visible=G.machines>0; mzoneRing.material.opacity=F.leads.length?.55+Math.sin(now*6+1)*.3:.35;
+  const spin=machineBusy?Math.min(16,3+G.machines/machineT()*4):0;
+  machineRollers.forEach((r,i)=>r.rotation.y+=dt*spin*(i%2?-1:1));
+  zoneT-=dt; if(zoneT<=0){zoneT=.5;refreshMachines();}
+  const cx=F.x, cz=F.z+18, cy=20, k=F.snap?1:1-Math.exp(-6*dt); F.snap=false;
   camRoam.position.x+=(cx-camRoam.position.x)*k; camRoam.position.y+=(cy-camRoam.position.y)*k; camRoam.position.z+=(cz-camRoam.position.z)*k;
-  camRoam.lookAt(camRoam.position.x,1,camRoam.position.z-17);
+  camRoam.lookAt(camRoam.position.x,1,camRoam.position.z-18);
   checkChapter();
 }
+let zoneT=0;
 function setGroundTarget(e){
   ndc.set(e.clientX/CW*2-1,-(e.clientY/CH)*2+1); ray.setFromCamera(ndc,camRoam);
   const v=new THREE.Vector3(); if(ray.ray.intersectPlane(GROUND,v)) F.target={x:v.x,z:v.z};
 }
 function fade(cb){const f=$('fade');f.style.opacity=1;setTimeout(()=>{cb();f.style.opacity=0;},280);}
-function enterRoam(){mode='roam';$('rot').hidden=true;$('aim').hidden=true;$('joy').hidden=!COARSE;bgCv.style.visibility='hidden';cv.style.cursor='pointer';M.down=false;M.rot=false;A.id=null;A.x=A.y=0;drops.length=0;bits.length=0;texts.length=0;setHint();}
-function startWash(p){
-  if(p.group.parent) p.group.parent.remove(p.group); p.shadow.visible=false; scene.add(p.group);
+function enterRoam(){mode='roam';$('rot').hidden=true;$('aim').hidden=true;$('joyZone').hidden=!COARSE;bgCv.style.visibility='hidden';cv.style.cursor='pointer';M.down=false;M.rot=false;A.id=null;drops.length=0;bits.length=0;texts.length=0;setHint();}
+function startWash(lite){
+  disposePig(lite);
+  const p=makePig(lite.name,TEMPL.dirty[lite.k].col); p.k=lite.k; p.s=lite.s; p.group.scale.setScalar(p.s);
+  scene.add(p.group);
   Object.assign(p,{state:'enter',ox:-9,hop:0,t:0,walk:0,ht:0,hitT:0,chk:0,dirty:false});
-  p.tq=Q_WALK.clone(); p.group.quaternion.copy(Q_WALK); p.legs.forEach(l=>l.rotation.z=0); placePig(p);
-  pig=p; mode='wash'; $('rot').hidden=false; $('joy').hidden=true; $('aim').hidden=!COARSE; J.x=J.y=0;
+  p.tq=Q_WALK.clone(); p.group.quaternion.copy(Q_WALK); placePig(p);
+  pig=p; mode='wash'; $('rot').hidden=false; $('joyZone').hidden=true; J.x=J.y=0; J.id=null; $('joy').hidden=true; $('aim').hidden=!COARSE;
   bgCv.style.visibility='visible'; cv.style.cursor='none'; gun.init=false; M.x=600; M.y=FLOOR-165;
   setHint(); banner(washQueue.length?`Tắm cho ${p.name} (còn ${washQueue.length} con chờ)`:`Tắm cho ${p.name}`);
 }
 function toRoam(p){
-  scene.remove(p.group); roamScene.add(p.group); p.shadow.visible=true; p.rstate='clean';
-  const s=randIn(CPEN,2); p.rx=s.x; p.rz=s.z; p.wt=null; p.pause=rand(.5,2); p.legs.forEach(l=>l.rotation.z=0);
-  cleanPigs.push(p); while(cleanPigs.length>CLEAN_MAX) disposePig(cleanPigs.shift());
-  pig=null;
+  const name=p.name,k=p.k; disposePig(p); pig=null;
+  addCleanPig(name,k);
   if(washQueue.length&&G.washed<chapter().goal){startWash(washQueue.shift());return;}
   for(const q of washQueue.splice(0)) disposePig(q);
   F.x=WASH.x-1.5; F.z=WASH.z+3.6; F.snap=true; enterRoam();
@@ -860,11 +947,11 @@ function checkChapter(){
   const c=chapter(); if(chapterShown||G.washed<c.goal||mode!=='roam') return;
   chapterShown=true; const n=chapter(G.ch+1); ding(); setTimeout(ding,250);
   $('dayCard').innerHTML=`<h2>Hoàn thành chương ${G.ch}!</h2>
-    <p>${c.name}: cả ${fmt(c.goal)} chú heo đã sạch bong. Chương tiếp theo là một nông trại mới, đông heo hơn và mỗi con trả nhiều tiền hơn. Máy móc và đồ nghề bạn đã nâng cấp được giữ nguyên.</p>
+    <p>${c.name}: cả ${fmt(c.goal)} chú heo đã sạch bong. Chương tiếp theo là một nông trại mới, đông heo hơn và mỗi con trả nhiều tiền hơn. Máy móc, người làm và đồ nghề được giữ nguyên.</p>
     <div class="stats"><div><span>Heo đã tắm</span><b>${fmt(G.total)}</b></div><div><span>Xu đang có</span><b>${fmt(G.coins)}</b></div><div><span>Chương sau</span><b>${fmt(n.goal)}</b></div></div>
     <div class="btns"><button class="btn" id="nextBtn">Sang chương ${G.ch+1}: ${n.name}</button></div>`;
   $('ovDay').hidden=false;
-  $('nextBtn').onclick=()=>{G.ch++;G.washed=0;G.autoAcc=0;save();pushServer(true);chapterShown=false;$('ovDay').hidden=true;
+  $('nextBtn').onclick=()=>{G.ch++;G.washed=0;G.mq=0;G.hBuf=0;save();pushServer(true);chapterShown=false;$('ovDay').hidden=true;
     applyChapter();resetFarm();F.x=0;F.z=4;F.snap=true;banner(`Chương ${G.ch}: ${chapter().name}`);};
   $('nextBtn').focus();
 }
@@ -879,34 +966,40 @@ function openShop(){if(!user)return;renderShop();$('ovShop').hidden=false;M.down
 function renderShop(){
   $('shopCoins').textContent=fmt(G.coins);
   $('shopList').innerHTML=SHOP.map(it=>{
-    const lv=G[it.id], maxed=lv>=it.max, price=Math.ceil(it.cost(lv));
+    const lv=G[it.id], maxed=lv>=it.max, price=Math.ceil(it.cost(lv)), locked=it.need&&!G[it.need];
     return `<div class="item"><div><b>${it.name} <span class="lvl">cấp ${lv}</span></b>
-      <small>${it.eff(lv)}${maxed?' · tối đa':` → <b class="nx">${it.eff(lv+1)}</b>`}</small></div>
-      <button data-id="${it.id}" data-price="${price}" ${maxed||G.coins<price?'disabled':''}>${maxed?'Tối đa':`<span class="coin"></span>${fmt(price)}`}</button></div>`;
+      <small>${locked?'Cần mua máy rửa trước':it.eff(lv)+(maxed?' · tối đa':` → <b class="nx">${it.eff(lv+1)}</b>`)}</small></div>
+      <button data-id="${it.id}" data-price="${price}" ${maxed||locked||G.coins<price?'disabled':''} ${locked?'data-locked="1"':''}>${maxed?'Tối đa':`<span class="coin"></span>${fmt(price)}`}</button></div>`;
   }).join('');
   $('shopList').querySelectorAll('button').forEach(b=>b.onclick=()=>{
     const it=SHOP.find(s=>s.id===b.dataset.id), price=Math.ceil(it.cost(G[it.id]));
-    if(G.coins>=price&&G[it.id]<it.max){G.coins-=price;G[it.id]++;save();ding();renderShop();updHud(true);
-      if(it.id==='machine'){machineGroup.visible=true;machineHint.visible=false;}}
+    if(G.coins>=price&&G[it.id]<it.max&&!(it.need&&!G[it.need])){G.coins-=price;G[it.id]++;save();ding();renderShop();updHud(true);refreshMachines();
+      if(it.id==='machines') banner(`Đã đặt máy ${G.machines} ở khu máy rửa`);}
   });
 }
 function refreshShop(){if($('ovShop').hidden)return;$('shopCoins').textContent=fmt(G.coins);
-  $('shopList').querySelectorAll('button[data-price]').forEach(b=>{b.disabled=G.coins<+b.dataset.price;});}
+  $('shopList').querySelectorAll('button[data-price]').forEach(b=>{if(!b.dataset.locked&&b.textContent!=='Tối đa')b.disabled=G.coins<+b.dataset.price;});}
 let bannerT=0;
-function banner(t){const b=$('banner');b.textContent=t;b.hidden=false;b.style.animation='none';void b.offsetWidth;b.style.animation='';bannerT=2.2;}
+function banner(t){const b=$('banner');b.textContent=t;b.hidden=false;b.style.animation='none';void b.offsetWidth;b.style.animation='';bannerT=2.4;}
 const paused=()=>!$('ovIos').hidden||!$('ovDay').hidden||!$('ovShop').hidden||!$('ovStart').hidden||!$('ovLogin').hidden;
 let hintTimer=0;
 const COARSE=matchMedia('(pointer:coarse)').matches;
-function stick(el,knob,S){
-  const set=e=>{const r=el.getBoundingClientRect(),R=r.width/2-14;let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d;}
-    knob.style.transform=`translate(${dx}px,${dy}px)`;S.x=dx/R;S.y=dy/R;};
-  el.addEventListener('pointerdown',e=>{S.id=e.pointerId;try{el.setPointerCapture(e.pointerId)}catch(_){}set(e);initAudio();if(AC&&AC.state==='suspended')AC.resume();});
-  el.addEventListener('pointermove',e=>{if(e.pointerId===S.id)set(e);});
-  const end=e=>{if(e.pointerId!==S.id)return;S.id=null;S.x=S.y=0;knob.style.transform='';};
-  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
-}
-const J={x:0,y:0,id:null}, A={x:0,y:0,id:null};
-stick($('joy'),$('knob'),J); stick($('aim'),$('aimKnob'),A);
+/* touch controls: floating move stick on the left half, trackpad-style aim pad on the right */
+const J={x:0,y:0,id:null,ox:0,oy:0}, A={id:null,lx:0,ly:0};
+{const zone=$('joyZone'),joy=$('joy'),knob=$('knob'),R=52;
+  const set=e=>{let dx=e.clientX-J.ox,dy=e.clientY-J.oy;const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d;}knob.style.transform=`translate(${dx}px,${dy}px)`;
+    const m=Math.min(1,d/R);J.x=d?dx/Math.max(d,1)*m:0;J.y=d?dy/Math.max(d,1)*m:0;};
+  zone.addEventListener('pointerdown',e=>{if(J.id!==null)return;J.id=e.pointerId;J.ox=e.clientX;J.oy=e.clientY;try{zone.setPointerCapture(e.pointerId)}catch(_){}
+    joy.style.left=(e.clientX-65)+'px';joy.style.top=(e.clientY-65)+'px';joy.hidden=false;knob.style.transform='';J.x=J.y=0;initAudio();});
+  zone.addEventListener('pointermove',e=>{if(e.pointerId===J.id)set(e);});
+  const end=e=>{if(e.pointerId!==J.id)return;J.id=null;J.x=J.y=0;joy.hidden=true;};
+  zone.addEventListener('pointerup',end);zone.addEventListener('pointercancel',end);}
+{const pad=$('aim');
+  pad.addEventListener('pointerdown',e=>{A.id=e.pointerId;A.lx=e.clientX;A.ly=e.clientY;try{pad.setPointerCapture(e.pointerId)}catch(_){}pad.classList.add('on');initAudio();if(AC&&AC.state==='suspended')AC.resume();});
+  pad.addEventListener('pointermove',e=>{if(e.pointerId!==A.id)return;const g=1.7/S,v=view();
+    M.x=Math.min(v.R-20,Math.max(v.L+20,M.x+(e.clientX-A.lx)*g));M.y=Math.min(v.B-20,Math.max(v.T+20,M.y+(e.clientY-A.ly)*g));A.lx=e.clientX;A.ly=e.clientY;});
+  const end=e=>{if(e.pointerId!==A.id)return;A.id=null;pad.classList.remove('on');};
+  pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);}
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const canFS=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
 function goLandscape(force){
@@ -915,7 +1008,8 @@ function goLandscape(force){
     Promise.resolve(fs.call(el,{navigationUI:'hide'})).then(()=>COARSE&&screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}
 }
 function updFs(){const on=!!fsEl();$('fsOn').toggleAttribute('hidden',on);$('fsOff').toggleAttribute('hidden',!on);
-  $('fsBtn').setAttribute('aria-label',on?'Thoát toàn màn hình':'Toàn màn hình');$('fsBtn').title=on?'Thoát toàn màn hình, quay lại trang web':'Toàn màn hình';}
+  $('fsBtn').setAttribute('aria-label',on?'Thoát toàn màn hình':'Toàn màn hình');$('fsBtn').title=on?'Thoát toàn màn hình, quay lại trang web':'Toàn màn hình';setTimeout(resize,250);}
+
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
 $('fsBtn').hidden=!(canFS||(IOS&&!STANDALONE))||STANDALONE;
@@ -928,11 +1022,12 @@ $('shopLogout').onclick=logout;
 function setHint(){
   const h=$('hint');
   h.textContent= mode==='roam'
-    ? (COARSE?'Kéo nút tròn để đi. Lại gần heo để bắt, rồi dắt tới sân tắm (vòng xanh).':'Đi bằng W A S D / phím mũi tên, hoặc giữ chuột lên mặt đất. Lại gần heo để bắt, rồi dắt tới sân tắm (vòng xanh).')
-    : (COARSE?'Giữ cần bên phải để xịt và đưa tâm ngắm tới chỗ còn bùn. Bảng nút bên trái để xoay heo.':'Giữ chuột trái để xịt nước. Kéo chuột phải (hoặc bấm mũi tên) để xoay heo, rửa cả bụng, lưng, chân.');
+    ? (COARSE?'Chạm và kéo ở nửa trái màn hình để đi. Lại gần heo để bắt, dắt tới sân tắm (vòng xanh) hoặc khu máy rửa (vòng vàng).':'Đi bằng W A S D / phím mũi tên, hoặc giữ chuột lên mặt đất. Lại gần heo để bắt, dắt tới sân tắm (vòng xanh) hoặc khu máy rửa (vòng vàng).')
+    : (COARSE?'Giữ bàn ngắm bên phải để xịt, kéo ngón tay để di chuyển tâm ngắm (giống chuột). Bảng nút bên trái để xoay heo.':'Giữ chuột trái để xịt nước. Kéo chuột phải (hoặc bấm mũi tên) để xoay heo, rửa cả bụng, lưng, chân.');
   h.style.opacity=1; clearTimeout(hintTimer); hintTimer=setTimeout(()=>h.style.opacity=0,9000);
 }
 
+buildTemplates();
 /* ---------- rotating the pig ---------- */
 function rotatePig(yaw,pitch){
   const p=pig; if(!p||p.state!=='wash') return;
@@ -988,7 +1083,7 @@ function updateGun(dt,spraying,now){
 function spawnDrop(T){
   const tip=nozzleTip(), tx=M.x+gauss()*T.spread, ty=M.y+gauss()*T.spread;
   const d=Math.hypot(tx-tip.x,ty-tip.y);
-  drops.push({sx:tip.x,sy:tip.y,tx,ty,t:0,dur:d/1500+rand(0,.03),arc:d*.07,px:tip.x,py:tip.y});
+  drops.push({sx:tip.x,sy:tip.y,tx,ty,t:0,dur:d/2600+rand(0,.015),arc:d*.04,px:tip.x,py:tip.y});
 }
 function impact(x,y,T){
   const p=pig;
@@ -997,7 +1092,7 @@ function impact(x,y,T){
     ray.setFromCamera(ndc,camera);
     const hit=ray.intersectObject(p.group,true)[0];
     if(hit){
-      const part=hit.object.userData.part; let mud=false;
+      const part=hit.object.part; let mud=false;
       if(part&&hit.uv){mud=erasePart(part,hit.uv,T.r*1.5/U/p.s,Math.min(.95,(T.str+.18)*p.hard)); p.dirty=true;}
       p.hitT=.25;
       for(let i=0;i<2;i++) bits.push({type:'drop',x,y,vx:rand(-160,160),vy:rand(-260,-80),life:rand(.3,.6),max:.6,s:rand(2,4),col:mud?pick(MUD):'#d8f1ff'});
@@ -1091,10 +1186,9 @@ function update(dt,now){
   for(const c of clouds){c.x+=c.v*dt;const right=(CW-OX)/S+200;if(c.x>right)c.x=-OX/S-250;}
   if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').hidden=true;}
   hudT-=dt; if(hudT<=0){hudT=.1;updHud();refreshShop();}
-  autoTick(dt);
+  machineTick(dt);
   saveT-=dt; if(saveT<=0){saveT=5;if(user)save();pushServer(false);}
   if(mode==='roam'){setSpray(false);updateRoam(dt,now);return;}
-  if(A.id!==null){const v=view();M.x=Math.min(v.R-20,Math.max(v.L+20,M.x+A.x*700*dt));M.y=Math.min(v.B-20,Math.max(v.T+20,M.y+A.y*700*dt));}
   const T=tool(), spraying=(M.down||A.id!==null)&&!paused();
   setSpray(spraying);
   updateGun(dt,spraying,now);
@@ -1144,7 +1238,7 @@ function updHud(force){
   if(mode==='roam'){
     $('pigName').textContent=c.name; $('timer').textContent=`${fmt(G.washed)} / ${fmt(c.goal)}`; $('barFill').style.width=Math.min(100,G.washed/c.goal*100)+'%';
     const L=F.leads.length;
-    $('cleanPct').textContent=L?(L<G.lead?`Đang dắt ${L}/${G.lead} con, bắt thêm hoặc tới sân tắm`:`Dắt ${L} con tới sân tắm`):(G.machine?`Máy tự rửa ${fmtRate(machineRate(G.machine))}`:'Vào chuồng bùn bắt heo');
+    $('cleanPct').textContent=L?(L<G.lead?`Đang dắt ${L}/${G.lead} con, bắt thêm hoặc tới sân tắm`:`Dắt ${L} con tới sân tắm hoặc khu máy rửa`):(G.machines?`${G.machines} máy · chờ ${Math.floor(G.mq)}/${machineCap()} · ${G.hands?fmtRate(Math.min(handRate(G.hands),G.machines/machineT())):'cần dắt heo tới'}`:'Vào chuồng bùn bắt heo');
     $('queue').innerHTML=Array.from({length:G.lead},(_,i)=>`<span class="qp ${i<L?'now':''}"></span>`).join('');
     return;
   }
@@ -1207,7 +1301,7 @@ function drawFront(now){
   ctx.restore();
   if((M.mouse||M.down||COARSE)&&!M.rot){
     const T=tool(); ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=2.5; ctx.setLineDash([6,6]); ctx.lineDashOffset=-now*20;
-    ctx.beginPath(); ctx.arc(M.x,M.y,T.r+T.spread*.6,0,7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(M.x,M.y,T.r*1.5+T.spread*.5,0,7); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(M.x,M.y,3,0,7); ctx.fill();
   }
   ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='800 34px "Baloo 2", "Trebuchet MS", sans-serif'; ctx.lineJoin='round';
@@ -1221,6 +1315,8 @@ function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;update(dt,t/1000);
   if(mode==='roam'){renderer.render(roamScene,camRoam);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);}
   else{drawBack();renderer.render(scene,camera);drawFront(t/1000);}requestAnimationFrame(frame);}
 window.addEventListener('resize',resize);
+if(window.visualViewport) visualViewport.addEventListener('resize',resize);
+addEventListener('orientationchange',()=>{setTimeout(resize,200);setTimeout(resize,600);});
 resize(); updHud(true);
 restoreSession().then(ok=>{if(ok)afterLogin();else showStart();});
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(drawBg);

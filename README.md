@@ -3,7 +3,8 @@
 Game web 3D: đi lại trong nông trại, bắt heo trong chuồng bùn, dắt tới sân tắm, xoay heo và xịt nước cho sạch mọi góc.
 
 - **Nhiệm vụ theo chương:** chương 1 tắm sạch 100.000 chú heo, xong thì sang nông trại mới đông heo hơn và trả nhiều tiền hơn.
-- **Cửa hàng:** dây dắt nhiều heo, vòi phun to hơn, lượng nước mạnh hơn, xà phòng (tăng tiền mỗi con), máy rửa heo tự động (chạy cả khi tắt game, tối đa 8 giờ).
+- **Cửa hàng:** dây dắt nhiều heo, vòi phun to hơn, lượng nước mạnh hơn, xà phòng (tăng tiền mỗi con).
+- **Máy rửa tự động:** mua tối đa 8 máy, đặt ở khu máy rửa (vòng vàng). Dắt heo tới để máy tắm, máy đầu tiên 30 giây/con, nâng cấp để nhanh hơn. Thuê người làm để họ tự dắt heo vào máy. Máy chạy cả khi tắt game (tối đa 8 giờ).
 - **Tài khoản:** tên + mật khẩu bất kỳ, có nút ghi nhớ. Trên Cloudflare Pages (có KV) tiến độ lưu trên máy chủ, đăng nhập ở máy nào cũng chơi tiếp được; nếu chưa có KV thì lưu trong trình duyệt.
 - Máy tính và điện thoại (màn hình ngang, có nút toàn màn hình / thoát toàn màn hình).
 
@@ -11,8 +12,8 @@ Game web 3D: đi lại trong nông trại, bắt heo trong chuồng bùn, dắt 
 
 | | Máy tính | Điện thoại |
 |---|---|---|
-| Đi lại | W A S D / phím mũi tên, hoặc giữ chuột lên mặt đất | Kéo nút tròn bên trái |
-| Xịt nước | Giữ chuột trái | Giữ cần ngắm bên phải (tâm ngắm nằm giữa màn hình) |
+| Đi lại | W A S D / phím mũi tên, hoặc giữ chuột lên mặt đất | Chạm và kéo ở nửa trái màn hình |
+| Xịt nước | Giữ chuột trái | Giữ bàn ngắm bên phải, kéo ngón tay để di chuyển tâm ngắm |
 | Xoay heo | Kéo chuột phải, phím mũi tên, hoặc bảng "Xoay heo" | Bảng nút "Xoay heo" bên trái |
 
 ## Cấu trúc
