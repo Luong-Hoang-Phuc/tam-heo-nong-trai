@@ -10,7 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Tắm Heo">
 <title>Tắm Heo Nông Trại</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -101,6 +102,8 @@ button:focus-visible{outline:3px solid var(--water);outline-offset:3px}
 .shop-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .lvl{font:600 12px var(--body);background:rgba(122,74,38,.15);border-radius:6px;padding:1px 6px;vertical-align:middle}
 .nx{color:var(--leaf-dark)}
+.steps{margin:0;padding-left:22px;display:grid;gap:8px;line-height:1.5}
+.steps .ico{vertical-align:-4px}
 .offline{background:#e4f6d8;border:2px solid var(--leaf);border-radius:10px;padding:8px 12px;font-weight:600}
 @media (max-width:980px){.shop-btn span{display:none}.shop-btn{width:46px;padding:0;justify-content:center}}
 @media (max-height:500px){
@@ -233,6 +236,20 @@ button:focus-visible{outline:3px solid var(--water);outline-offset:3px}
     <div class="shop-head"><h2>Cửa hàng nông trại</h2><span class="sign stat"><span class="coin"></span><span id="shopCoins">0</span></span></div>
     <div class="shop" id="shopList"></div>
     <div class="btns"><button class="btn" id="shopClose">Quay lại trại</button><button class="link" id="shopLogout">Đổi người chơi</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ovIos" hidden>
+  <div class="sign card">
+    <h2>Chơi toàn màn hình trên iPhone</h2>
+    <p>Safari trên iPhone không cho trang web tự bật toàn màn hình. Thêm game ra màn hình chính một lần, sau đó mở từ biểu tượng là game chạy toàn màn hình như một ứng dụng.</p>
+    <ol class="steps">
+      <li>Bấm nút <b>Chia sẻ</b> <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg> ở thanh dưới của Safari (hoặc nút <b>⋯</b> rồi chọn Chia sẻ).</li>
+      <li>Kéo xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen) → <b>Thêm</b>.</li>
+      <li>Đóng Safari, mở biểu tượng <b>Tắm Heo</b> trên màn hình chính và xoay ngang điện thoại.</li>
+    </ol>
+    <p class="note">Tài khoản đã ghi nhớ trong Safari có thể không sang ứng dụng mới; đăng nhập lại bằng đúng tên và mật khẩu là được.</p>
+    <div class="btns"><button class="btn" id="iosClose">Đã hiểu</button></div>
   </div>
 </div>
 
@@ -877,7 +894,7 @@ function refreshShop(){if($('ovShop').hidden)return;$('shopCoins').textContent=f
   $('shopList').querySelectorAll('button[data-price]').forEach(b=>{b.disabled=G.coins<+b.dataset.price;});}
 let bannerT=0;
 function banner(t){const b=$('banner');b.textContent=t;b.hidden=false;b.style.animation='none';void b.offsetWidth;b.style.animation='';bannerT=2.2;}
-const paused=()=>!$('ovDay').hidden||!$('ovShop').hidden||!$('ovStart').hidden||!$('ovLogin').hidden;
+const paused=()=>!$('ovIos').hidden||!$('ovDay').hidden||!$('ovShop').hidden||!$('ovStart').hidden||!$('ovLogin').hidden;
 let hintTimer=0;
 const COARSE=matchMedia('(pointer:coarse)').matches;
 function stick(el,knob,S){
@@ -899,8 +916,11 @@ function goLandscape(force){
 }
 function updFs(){const on=!!fsEl();$('fsOn').toggleAttribute('hidden',on);$('fsOff').toggleAttribute('hidden',!on);
   $('fsBtn').setAttribute('aria-label',on?'Thoát toàn màn hình':'Toàn màn hình');$('fsBtn').title=on?'Thoát toàn màn hình, quay lại trang web':'Toàn màn hình';}
-$('fsBtn').hidden=!canFS;
-$('fsBtn').onclick=()=>{if(fsEl()){try{screen.orientation.unlock()}catch(e){}(document.exitFullscreen||document.webkitExitFullscreen).call(document);}else goLandscape(true);};
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+$('fsBtn').hidden=!(canFS||(IOS&&!STANDALONE))||STANDALONE;
+$('iosClose').onclick=()=>{$('ovIos').hidden=true;};
+$('fsBtn').onclick=()=>{if(!canFS){$('ovIos').hidden=false;return;}if(fsEl()){try{screen.orientation.unlock()}catch(e){}(document.exitFullscreen||document.webkitExitFullscreen).call(document);}else goLandscape(true);};
 document.addEventListener('fullscreenchange',updFs);document.addEventListener('webkitfullscreenchange',updFs);
 $('shopBtn').onclick=openShop;
 $('shopClose').onclick=()=>{$('ovShop').hidden=true;};
